@@ -810,13 +810,9 @@
                     <option value="0">Immediately</option>
                     <option value="30">In 30 minutes</option>
                     <option value="60">In 1 hour</option>
-                    <option value="120">In 2 hours</option>
-                    <option value="180">In 3 hours</option>
-                    <option value="240">In 4 hours</option>
-                    <option value="300">In 5 hours</option>
-                    <option value="360">In 6 hours</option>
-                    <option value="420">In 7 hours</option>
-                    <option value="480">In 8 hours</option>
+                    {% for h in range(2, max_shutdown_delay_hours + 1) %}
+                    <option value="{{ h * 60 }}">In {{ h }} hours</option>
+                    {% endfor %}
                 </select>
             </div>
             <div class="modal-buttons">

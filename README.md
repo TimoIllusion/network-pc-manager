@@ -10,7 +10,7 @@ A lightweight Flask web app that runs on a Raspberry Pi (or any Linux box) and p
 
 - **Wake** any machine with one tap (Wake-on-LAN magic packet)
 - **Shut down or restart** machines remotely via a small agent — no SSH needed
-- **Shutdown timer** — schedule shutdown up to 8 hours in advance
+- **Shutdown timer** — schedule shutdown up to 12 hours in advance
 - **Passphrase protection** for all power commands
 - **Auto-discovers** all devices on the network via ARP scan
 - **Custom device names** — rename devices for easier identification
@@ -118,7 +118,7 @@ All setup methods prompt for a passphrase (min 8 characters) and register the ag
 
 All power commands require a passphrase. A prompt appears in the UI when no passphrase has been entered yet in the current session.
 
-The **shutdown timer** lets you delay shutdown from 30 minutes up to 8 hours.
+The **shutdown timer** lets you delay shutdown from 30 minutes up to 12 hours. Out-of-range or invalid values are rejected with HTTP 400 by both the server and the agent (never silently turned into an immediate shutdown).
 
 ### Save Game Sync
 
@@ -174,7 +174,7 @@ curl http://<pi-ip>:1337/scan
 # Wake a machine
 curl "http://<pi-ip>:1337/wake?mac=AA:BB:CC:DD:EE:FF"
 
-# Shut down via agent (optional: delay_minutes=30..480)
+# Shut down via agent (optional: delay_minutes=0..720)
 curl "http://<pi-ip>:1337/shutdown?ip=192.168.1.50&port=9876&passphrase=my-secret&delay_minutes=60"
 
 # Restart via agent

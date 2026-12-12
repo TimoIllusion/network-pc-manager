@@ -38,6 +38,7 @@ from version import __version__
 
 DEFAULT_PORT = 9876
 SHUTDOWN_DELAY_SECONDS = 3
+MAX_SHUTDOWN_DELAY_MINUTES = 12 * 60
 
 
 def get_default_log_path():
@@ -322,14 +323,22 @@ class ShutdownHandler(BaseHTTPRequestHandler):
         if self.path == "/shutdown":
             if not self._check_auth():
                 return
+            # An invalid delay must be rejected, never treated as 0 (= immediate shutdown).
             delay_minutes = 0
             content_length = int(self.headers.get("Content-Length", 0))
             if content_length:
                 try:
                     body = json.loads(self.rfile.read(content_length).decode("utf-8"))
-                    delay_minutes = max(0, int(body.get("delay_minutes", 0)))
+                    delay_minutes = int(body.get("delay_minutes", 0))
                 except Exception:
-                    pass
+                    self._send_json(400, {"error": "Invalid request body or delay_minutes"})
+                    return
+            if not 0 <= delay_minutes <= MAX_SHUTDOWN_DELAY_MINUTES:
+                self._send_json(
+                    400,
+                    {"error": f"delay_minutes must be between 0 and {MAX_SHUTDOWN_DELAY_MINUTES}"},
+                )
+                return
             cmd = get_shutdown_command(delay_minutes)
             system_name = platform.system()
             hostname = platform.node()
