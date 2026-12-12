@@ -23,6 +23,7 @@ from sync_profiles import (
 )
 
 DEFAULT_AGENT_PORT = int(os.environ.get("NETWORK_PC_MANAGER_AGENT_PORT", "9876"))
+MAX_SHUTDOWN_DELAY_MINUTES = 12 * 60
 SAVES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "saves")
 DEFAULT_SAVEGAME_PATH = r"C:\Users\Timo\AppData\Roaming\Road to Vostok"
 
@@ -83,6 +84,7 @@ def index():
         "index.html",
         devices=build_device_list(_last_online_macs),
         default_agent_port=DEFAULT_AGENT_PORT,
+        max_shutdown_delay_hours=MAX_SHUTDOWN_DELAY_MINUTES // 60,
         last_selected=load_settings().get("last_selected_mac", ""),
     )
 
@@ -120,10 +122,13 @@ def shutdown():
     port = request.args.get("port", str(DEFAULT_AGENT_PORT))
     passphrase = request.args.get("passphrase", "")
     mac = request.args.get("mac", "").strip().upper()
+    # An invalid delay must be rejected, never treated as 0 (= immediate shutdown).
     try:
-        delay_minutes = max(0, int(request.args.get("delay_minutes", "0")))
+        delay_minutes = int(request.args.get("delay_minutes", "0"))
     except ValueError:
-        delay_minutes = 0
+        return "delay_minutes must be an integer", 400
+    if not 0 <= delay_minutes <= MAX_SHUTDOWN_DELAY_MINUTES:
+        return f"delay_minutes must be between 0 and {MAX_SHUTDOWN_DELAY_MINUTES}", 400
 
     if not ip_address:
         return "IP address is required", 400
