@@ -15,7 +15,7 @@ from wakeonlan import send_magic_packet
 from registry import (
     merge_scan, build_device_list, load_registry, save_registry, bump_use_count,
 )
-from scan import ping_ip, scan_network
+from scan import ping_ip, probe_hosts, scan_network
 from settings import load_settings, save_settings
 from sync_profiles import (
     load_profiles, save_profiles, get_profile,
@@ -54,7 +54,8 @@ app = Flask(__name__)
 # A full ARP scan takes several seconds, so pages render from the result of the
 # last scan and the browser triggers a fresh scan via /scan in the background.
 
-_scan_lock = threading.Lock()
+_scan_lock = threading.Lock()   # serializes full scans
+_cache_lock = threading.Lock()  # guards updates of the cached online state
 _last_online_macs: set[str] = set()  # MACs that answered the most recent scan
 _last_scan_finished = 0.0
 
@@ -72,10 +73,31 @@ def run_scan() -> list[dict]:
             return build_device_list(_last_online_macs)
         logger.info("Scanning network for devices...")
         devices = merge_scan(scan_network())
-        _last_online_macs = {d["mac"] for d in devices if d["online"]}
-        _last_scan_finished = time.time()
+        with _cache_lock:
+            _last_online_macs = {d["mac"] for d in devices if d["online"]}
+            _last_scan_finished = time.time()
         logger.info("Found %d device(s)", len(devices))
         return devices
+
+
+def run_probe() -> list[dict]:
+    """Quickly re-check the known devices at their last IPs (~1 s).
+
+    Does not discover new devices or IP changes; that is left to the full scan.
+    The result only replaces the cache if no full scan finished meanwhile, so
+    a slower but more complete scan result is never overwritten.
+    """
+    global _last_online_macs
+    started = time.time()
+    targets: dict[str, set[str]] = {}
+    for mac, info in load_registry().items():
+        if info.get("ip"):
+            targets.setdefault(info["ip"], set()).add(mac)
+    online = probe_hosts(targets)
+    with _cache_lock:
+        if _last_scan_finished < started:
+            _last_online_macs = online
+        return build_device_list(_last_online_macs)
 
 
 @app.route("/")
@@ -87,6 +109,12 @@ def index():
         max_shutdown_delay_hours=MAX_SHUTDOWN_DELAY_MINUTES // 60,
         last_selected=load_settings().get("last_selected_mac", ""),
     )
+
+
+@app.route("/probe")
+def probe():
+    """Fast online check of known devices; returns the device list as JSON."""
+    return jsonify(run_probe())
 
 
 @app.route("/scan")
