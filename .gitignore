@@ -19,3 +19,7 @@ saves/
 # OS
 .DS_Store
 Thumbs.db
+
+# Logs
+*.log
+*.log.[0-9]*

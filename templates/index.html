@@ -923,10 +923,14 @@
                 select.value = devices.some(d => d.mac === lastSelected) ? lastSelected : devices[0].mac;
                 onDeviceChange();
             }
-            // The page was rendered from the last cached scan; refresh it now.
+            // The page was rendered from cached state. First re-check the known
+            // devices (~1 s), then run the full scan to pick up new devices and
+            // IP changes in the background.
             const rescanBtn = document.getElementById('rescan-btn');
             rescanBtn.classList.add('spinning');
-            refreshDevices(true).finally(() => rescanBtn.classList.remove('spinning'));
+            refreshDevices(true, '/probe')
+                .then(() => refreshDevices(true))
+                .finally(() => rescanBtn.classList.remove('spinning'));
         };
 
         function onDeviceChange() {
@@ -1135,10 +1139,10 @@
 
         let refreshing = false;
 
-        function refreshDevices(silent) {
+        function refreshDevices(silent, url = '/scan') {
             if (refreshing) return Promise.resolve();
             refreshing = true;
-            return fetch('/scan')
+            return fetch(url)
                 .then(r => r.json())
                 .then(data => {
                     devices = data.map(d => ({ ...d, customName: d.custom_name || '', useCount: d.use_count || 0, pinned: !!d.pinned }));
