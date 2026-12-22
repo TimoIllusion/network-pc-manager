@@ -13,12 +13,21 @@ Quick Start (Agent Only)
 3. Enter a port number or press Enter for the default (9876)
 4. Done! The agent is running and will auto-start at system startup (no login required).
 
-Full PC Bootstrap (Agent + Software)
--------------------------------------
-To install the agent AND common software in one go:
-1. Edit "setup_packages.json" to customize the software list (optional)
-2. Right-click "bootstrap.bat" and select "Run as administrator"
-3. The script will install the agent first, then all packages via winget
+Optional PC Bootstrap (Agent, AI Assistants, Remote Access)
+----------------------------------------------------------
+1. Right-click "bootstrap.bat" and select "Run as administrator" from your
+   own Windows administrator account.
+2. Select RDP, RustDesk, Codex CLI/Desktop, Claude Code/Desktop, and any
+   additional components you want.
+3. For RustDesk, enter and confirm a permanent password in the masked dialog.
+   The script displays the RustDesk ID after setup.
+4. Sign in to your AI assistants. Use the administrator CLI shortcuts.
+   For ChatGPT Desktop, use Start > Run as administrator and verify Full access.
+5. Review bootstrap.log for each step's result. Retry individual components
+   by running bootstrap.bat again.
+
+Windows Home can use RustDesk. RDP hosting requires Windows Pro or another
+supported edition and uses the existing Windows account password.
 
 Test it:
     Open a browser and go to: http://localhost:9876/health

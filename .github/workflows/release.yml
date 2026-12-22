@@ -4,21 +4,28 @@ on:
   push:
     branches:
       - main
+    tags:
+      - "preview-*"
   workflow_dispatch:
     inputs:
       create_release:
-        description: "Create a GitHub release"
+        description: "Publish a release (prerelease on feature branches)"
         type: boolean
         default: false
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   determine-version:
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.next_version.outputs.version }}
+      preview: ${{ steps.next_version.outputs.preview }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,8 +35,24 @@ jobs:
         id: next_version
         shell: bash
         run: |
-          # Get the latest v*.*.* tag, default to v0.0.0 if none exist
-          LATEST_TAG=$(git tag --list 'v*.*.*' --sort=-v:refname | head -n 1)
+          if [[ "$GITHUB_REF" == refs/tags/preview-* ]]; then
+            VERSION="$GITHUB_REF_NAME"
+            if [[ ! "$VERSION" =~ ^preview-[A-Za-z0-9._-]+$ ]]; then
+              echo "Invalid preview tag: $VERSION" >&2
+              exit 1
+            fi
+            echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+            echo "preview=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "version=preview-${GITHUB_SHA:0:8}-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+            echo "preview=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "preview=false" >> "$GITHUB_OUTPUT"
+          # Only stable numeric tags advance the production release version.
+          LATEST_TAG=$(git tag --list 'v*.*.*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)
           if [ -z "$LATEST_TAG" ]; then
             LATEST_TAG="v0.0.0"
           fi
@@ -52,6 +75,18 @@ jobs:
         uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+
+      - name: Validate Windows bootstrap syntax
+        shell: powershell
+        run: |
+          $tokens = $null
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile(
+            (Join-Path $PWD 'bootstrap.ps1'), [ref]$tokens, [ref]$errors)
+          if ($errors.Count -gt 0) {
+            $errors | Out-String | Write-Error
+            exit 1
+          }
 
       - name: Install PyInstaller
         run: pip install pyinstaller
@@ -95,6 +130,9 @@ jobs:
           path: dist/NetworkPCManager-ShutdownAgent-*.zip
 
   release:
+    if: github.event_name == 'push' || inputs.create_release == true
+    permissions:
+      contents: write
     needs: [determine-version, build-windows, build-linux]
     runs-on: ubuntu-latest
     steps:
@@ -103,9 +141,12 @@ jobs:
           fetch-depth: 0
 
       - name: Create tag
+        if: github.ref_type != 'tag'
+        env:
+          VERSION: ${{ needs.determine-version.outputs.version }}
         run: |
-          git tag ${{ needs.determine-version.outputs.version }}
-          git push origin ${{ needs.determine-version.outputs.version }}
+          git tag "$VERSION"
+          git push origin "refs/tags/$VERSION"
 
       - name: Download artifacts
         uses: actions/download-artifact@v8
@@ -122,7 +163,7 @@ jobs:
 
             ### Windows
             Download the zip, extract, and run `install.bat` as Administrator.
-            No Python installation required.
+            No Python installation required. For optional AI and remote-access setup, run bootstrap.bat instead.
 
             See the included `README.txt` for details.
 
@@ -134,4 +175,5 @@ jobs:
             No Python installation required. The agent binary is self-contained.
           files: artifacts/**/*.zip
           draft: false
-          prerelease: false
+          prerelease: ${{ needs.determine-version.outputs.preview == 'true' }}
+          make_latest: ${{ needs.determine-version.outputs.preview == 'true' && 'false' || 'true' }}

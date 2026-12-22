@@ -136,16 +136,35 @@ Save game sync lets you back up and restore save files between machines through 
 
 Devices discovered by ARP scan can be given custom names. Custom-named devices appear first in lists. Names persist across rescans.
 
-### PC Bootstrap
+### PC Bootstrap (Windows)
 
-`bootstrap.ps1` automates setting up a new Windows machine:
+Extract a Windows release ZIP and run **bootstrap.bat as Administrator** using
+the Windows account you intend to use for AI work. The wizard lets you select
+any combination of:
 
-- Runs the shutdown agent installer
-- Installs a curated set of tools via winget:
-  - Chrome, Steam, RustDesk (remote access)
-  - HWiNFO, Argus Monitor, CPU-Z, GPU-Z, AIDA64 Extreme, FurMark, OCCT
+- Network PC Manager shutdown agent
+- Windows Remote Desktop with NLA and a private/domain LAN firewall rule
+- RustDesk with an automatic service and a masked permanent-password prompt
+- Codex CLI and ChatGPT/Codex desktop app
+- Claude Code and Claude Desktop
+- Git, PowerShell 7, and optional additional packages from setup_packages.json
+- Disable automatic sleep on AC power
 
-Run it as Administrator on a fresh machine. Progress is logged to `bootstrap.log`.
+Codex is configured in the selected user's config.toml for full filesystem and
+network access with no command approval prompts. The CLI desktop shortcut runs
+as administrator. For the ChatGPT desktop app, use **Run as administrator** in
+the Start menu and verify Full access in its permissions menu. Claude Code has
+an administrator shortcut with bypassPermissions mode. Sign into each selected
+AI assistant using your subscription on first launch. The operating system's
+administrator consent and any account-managed policies still apply.
+
+RDP hosting requires a supported Windows edition (e.g. Pro); RustDesk also
+works on Windows Home. The bootstrap displays the RustDesk ID after configuring
+its password. Use the existing Windows account credentials for RDP.
+
+Each step reports its result in bootstrap.log. You can rerun individual
+components if needed. For the management agent alone, run install.bat.
+
 
 ---
 
@@ -208,12 +227,19 @@ python build_agent.py
 
 This produces `dist/NetworkPCManager-ShutdownAgent-win-x64.zip` with the bundled executable, installer, and uninstaller.
 
-Releases are also built automatically by GitHub Actions when you push a version tag:
+Production releases are built automatically by GitHub Actions on pushes to
+main. To test a feature branch, run **Build & Release Shutdown Agent** from the
+Actions tab, select the branch, and leave **Create a GitHub release** unchecked
+to download build artifacts. Check it to publish a prerelease instead.
 
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
+Alternatively, push a preview tag on the feature commit:
+
+    git tag preview-ai-bootstrap-001
+    git push origin preview-ai-bootstrap-001
+
+The workflow publishes a prerelease containing the Windows and Linux ZIPs at
+the matching commit. Preview releases do not advance production versions or
+become the latest release used by agent updaters.
 
 ---
 

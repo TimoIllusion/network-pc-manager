@@ -125,7 +125,7 @@ def create_zip():
 
         # Include helper scripts and Python fallback source files for Linux
         linux_scripts_dir = os.path.join("release_scripts", "linux")
-        if os.path.isdir(linux_scripts_dir):
+        if system != "windows" and os.path.isdir(linux_scripts_dir):
             for fname in os.listdir(linux_scripts_dir):
                 fpath = os.path.join(linux_scripts_dir, fname)
                 if not os.path.isfile(fpath):
