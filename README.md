@@ -15,7 +15,7 @@ A lightweight Flask web app that runs on a Raspberry Pi (or any Linux box) and p
 - **Auto-discovers** all devices on the network via ARP scan
 - **Custom device names** — rename devices for easier identification
 - **Save game sync** — upload/download save files between PCs through a central server with full version history
-- **PC bootstrap** — one-click setup of a new Windows machine (installs packages via winget)
+- **PC bootstrap** — one-click setup of a new Windows machine (uses vendor installers and WinGet)
 - **Agent auto-update** via included update scripts
 
 ---
@@ -144,7 +144,7 @@ any combination of:
 
 - Network PC Manager shutdown agent
 - Windows Remote Desktop with NLA and a private/domain LAN firewall rule
-- RustDesk with an automatic service and a masked permanent-password prompt
+- RustDesk from its official GitHub release with an automatic service and a masked permanent-password prompt
 - Codex CLI and ChatGPT/Codex desktop app
 - Claude Code and Claude Desktop
 - Git, PowerShell 7, and optional additional packages from setup_packages.json

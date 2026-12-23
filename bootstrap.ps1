@@ -271,8 +271,32 @@ function Enable-RemoteDesktop {
 function Install-RustDesk {
     $password = Read-RustDeskPassword
     if (-not $password) { throw 'RustDesk password setup was cancelled.' }
-    Install-WingetPackage -Id 'RustDesk.RustDesk'
     $exe = Join-Path $env:ProgramFiles 'RustDesk\rustdesk.exe'
+    if (-not (Test-Path -LiteralPath $exe)) {
+        # RustDesk publishes its supported Windows installer directly on GitHub.
+        $release = Invoke-RestMethod -Uri 'https://api.github.com/repos/rustdesk/rustdesk/releases/latest' -Headers @{
+            'User-Agent' = 'Network-PC-Manager'
+            'Accept' = 'application/vnd.github+json'
+        }
+        $assets = @($release.assets | Where-Object { $_.name -like 'rustdesk-*-x86_64.msi' })
+        if ($assets.Count -ne 1) { throw 'The latest official RustDesk x64 MSI could not be identified.' }
+        $asset = $assets[0]
+        if ($asset.digest -notmatch '^sha256:([a-fA-F0-9]{64})$') { throw 'RustDesk release checksum is unavailable.' }
+        $expectedHash = $Matches[1]
+        if ($asset.browser_download_url -notlike 'https://github.com/rustdesk/rustdesk/releases/download/*') {
+            throw 'Unexpected RustDesk installer download URL.'
+        }
+        $installer = Join-Path $env:TEMP "RustDesk-$([guid]::NewGuid()).msi"
+        try {
+            Write-Log "Downloading official RustDesk release $($release.tag_name)."
+            Invoke-WebRequest -UseBasicParsing -Uri $asset.browser_download_url -OutFile $installer
+            if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash -ne $expectedHash) {
+                throw 'RustDesk installer checksum did not match the official release.'
+            }
+            $process = Start-Process -FilePath msiexec.exe -ArgumentList "/i `"$installer`" /qn /norestart INSTALLPRINTER=N" -PassThru -Wait
+            if ($process.ExitCode -notin @(0,3010)) { throw "RustDesk MSI installation failed with exit code $($process.ExitCode)." }
+        } finally { Remove-Item -LiteralPath $installer -ErrorAction SilentlyContinue }
+    }
     if (-not (Test-Path -LiteralPath $exe)) { throw 'RustDesk executable was not found.' }
     if (-not (Get-Service -Name RustDesk -ErrorAction SilentlyContinue)) {
         $process = Start-Process -FilePath $exe -ArgumentList '--install-service' -PassThru -Wait
