@@ -1,40 +1,92 @@
 {
     "packages": [
         {
-            "name": "Steam",
-            "winget_id": "Valve.Steam"
+            "name": "Network PC Manager agent",
+            "installer": "agent",
+            "default": true
         },
         {
-            "name": "RustDesk",
-            "winget_id": "RustDesk.RustDesk"
+            "name": "RustDesk (unattended access)",
+            "installer": "rustdesk",
+            "default": true
+        },
+        {
+            "name": "Google Chrome",
+            "winget_id": "Google.Chrome",
+            "default": true
+        },
+        {
+            "name": "Git for Windows",
+            "winget_id": "Git.Git",
+            "default": true
+        },
+        {
+            "name": "PowerShell 7",
+            "winget_id": "Microsoft.PowerShell",
+            "default": true
+        },
+        {
+            "name": "Codex CLI (full access, administrator shortcut)",
+            "installer": "codex-cli",
+            "default": true
+        },
+        {
+            "name": "ChatGPT / Codex desktop app (full access)",
+            "installer": "codex-desktop",
+            "winget_id": "9PLM9XGG6VKS",
+            "source": "msstore",
+            "default": true
+        },
+        {
+            "name": "Claude Desktop",
+            "installer": "claude-desktop",
+            "winget_id": "Anthropic.Claude",
+            "default": false
+        },
+        {
+            "name": "Claude Code (administrator shortcut)",
+            "installer": "claude-code",
+            "default": false
+        },
+        {
+            "name": "Steam",
+            "winget_id": "Valve.Steam",
+            "default": false
         },
         {
             "name": "HWiNFO",
-            "winget_id": "REALiX.HWiNFO"
+            "winget_id": "REALiX.HWiNFO",
+            "default": false
         },
         {
             "name": "Argus Monitor",
-            "winget_id": "Argotronic.ArgusMonitor"
+            "winget_id": "Argotronic.ArgusMonitor",
+            "default": false
         },
         {
             "name": "FurMark",
-            "winget_id": "Geeks3D.FurMark.1"
+            "winget_id": "Geeks3D.FurMark.1",
+            "default": false
         },
         {
             "name": "CPU-Z",
-            "winget_id": "CPUID.CPU-Z"
+            "winget_id": "CPUID.CPU-Z",
+            "default": false
         },
         {
             "name": "AIDA64 Extreme",
-            "winget_id": "FinalWire.AIDA64.Extreme"
+            "winget_id": "FinalWire.AIDA64.Extreme",
+            "default": false
         },
         {
             "name": "GPU-Z",
-            "winget_id": "TechPowerUp.GPU-Z"
+            "winget_id": "TechPowerUp.GPU-Z",
+            "default": false
         },
         {
             "name": "OCCT",
-            "winget_id": "OCBase.OCCT"
+            "winget_id": "OCBase.OCCT",
+            "default": false
         }
     ]
 }

@@ -17,8 +17,9 @@ Optional PC Bootstrap (Agent, AI Assistants, Remote Access)
 ----------------------------------------------------------
 1. Right-click "bootstrap.bat" and select "Run as administrator" from your
    own Windows administrator account.
-2. Select RDP, RustDesk, Codex CLI/Desktop, Claude Code/Desktop, and any
-   additional components you want. Google Chrome is included automatically.
+2. Select your Windows settings and programs. Each program from
+   setup_packages.json has its own checkbox. Google Chrome is checked by
+   default. Claude Code requires Git for Windows.
 3. For RustDesk, enter and confirm a permanent password in the masked dialog.
    The script displays the RustDesk ID after setup.
 4. Sign in to your AI assistants. Use the administrator CLI shortcuts.

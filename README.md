@@ -139,16 +139,17 @@ Devices discovered by ARP scan can be given custom names. Custom-named devices a
 ### PC Bootstrap (Windows)
 
 Extract a Windows release ZIP and run **bootstrap.bat as Administrator** using
-the Windows account you intend to use for AI work. The bootstrap includes Google
-Chrome on every run. The wizard lets you select any combination of:
+the Windows account you intend to use for AI work. The wizard shows each program
+from `setup_packages.json` as its own checkbox. Google Chrome is checked by default
+and can be unchecked. The list includes the management agent, RustDesk, Codex,
+Claude, Git, PowerShell 7, and optional software such as Steam and HWiNFO.
+Remote Desktop and AC sleep appear separately as Windows settings.
 
-- Network PC Manager shutdown agent
-- Windows Remote Desktop with NLA and a private/domain LAN firewall rule
-- RustDesk from its official GitHub release with an automatic service and a masked permanent-password prompt
-- Codex CLI and ChatGPT/Codex desktop app
-- Claude Code and Claude Desktop
-- Git, PowerShell 7, and optional additional packages from setup_packages.json
-- Disable automatic sleep on AC power
+To add a WinGet program, give it a `name` and `winget_id` in the JSON file.
+Set `default` to `true` to preselect it. Leave it out or use `false` to start
+unchecked. Entries with an `installer` use a built-in setup step, such as the
+RustDesk password prompt or the Codex administrator shortcut. Claude Code
+requires Git for Windows. Select both if Git is missing.
 
 Codex is configured in the selected user's config.toml for full filesystem and
 network access with no command approval prompts. The CLI desktop shortcut runs
