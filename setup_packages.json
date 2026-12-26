@@ -1,10 +1,6 @@
 {
     "packages": [
         {
-            "name": "Google Chrome",
-            "winget_id": "Google.Chrome"
-        },
-        {
             "name": "Steam",
             "winget_id": "Valve.Steam"
         },

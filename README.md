@@ -139,8 +139,8 @@ Devices discovered by ARP scan can be given custom names. Custom-named devices a
 ### PC Bootstrap (Windows)
 
 Extract a Windows release ZIP and run **bootstrap.bat as Administrator** using
-the Windows account you intend to use for AI work. The wizard lets you select
-any combination of:
+the Windows account you intend to use for AI work. The bootstrap includes Google
+Chrome on every run. The wizard lets you select any combination of:
 
 - Network PC Manager shutdown agent
 - Windows Remote Desktop with NLA and a private/domain LAN firewall rule

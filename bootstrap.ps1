@@ -62,7 +62,7 @@ function Add-DialogButtons {
 
 function Select-Components {
     $form = New-Dialog 'Network PC Manager - PC Bootstrap' 570 440
-    Add-Label $form "Set up $($Identity.Name). AI assistants use this Windows account." 16 36
+    Add-Label $form "Set up $($Identity.Name). Google Chrome is always included." 16 36
     $choices = @(
         @{ Key = 'agent'; Label = 'Network PC Manager agent'; Default = $true }
         @{ Key = 'rdp'; Label = 'Windows Remote Desktop (LAN)'; Default = $true }
@@ -86,6 +86,7 @@ function Select-Components {
     Add-DialogButtons $form 'Start Setup' 388
     try {
         if ($form.ShowDialog() -eq [Windows.Forms.DialogResult]::OK) {
+            'chrome'
             foreach ($index in $list.CheckedIndices) { $choices[$index].Key }
         }
     } finally { $form.Dispose() }
@@ -326,7 +327,7 @@ function Install-RustDesk {
 }
 
 $selected = @(Select-Components)
-if ($selected.Count -eq 0) { Write-Host 'Setup cancelled or no components selected.'; exit 0 }
+if ($selected.Count -eq 0) { Write-Host 'Setup cancelled.'; exit 0 }
 Write-Log "Starting bootstrap for $($Identity.Name)."
 $results = [ordered]@{}
 function Invoke-Step {
@@ -342,6 +343,7 @@ function Invoke-Step {
     }
 }
 
+Invoke-Step 'Google Chrome' { Install-WingetPackage 'Google.Chrome' }
 if ('agent' -in $selected) { Invoke-Step 'Management agent' { Install-Agent } }
 if ('rdp' -in $selected) { Invoke-Step 'Windows Remote Desktop' { Enable-RemoteDesktop } }
 if ('rustdesk' -in $selected) { Invoke-Step 'RustDesk' { Install-RustDesk } }
@@ -396,7 +398,7 @@ if ('packages' -in $selected) {
     Invoke-Step 'Extra package list' {
         $packages = (Get-Content -LiteralPath (Join-Path $PSScriptRoot 'setup_packages.json') -Raw | ConvertFrom-Json).packages
         foreach ($pkg in $packages) {
-            if ($pkg.winget_id -eq 'RustDesk.RustDesk') { continue }
+            if ($pkg.winget_id -in @('Google.Chrome', 'RustDesk.RustDesk')) { continue }
             Invoke-Step $pkg.name { Install-WingetPackage $pkg.winget_id }
         }
     }
