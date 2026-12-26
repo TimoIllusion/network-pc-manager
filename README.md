@@ -44,6 +44,8 @@ The setup script installs dependencies, creates a venv, registers a systemd serv
 
 Open `http://<pi-ip>:1337` on your phone.
 
+The page uses relative URLs, so it also works behind a reverse proxy on a sub-path (for example `/manager/`, with the prefix stripped and a trailing slash).
+
 ### Configuration
 
 Set these as environment variables in the systemd service file at `/etc/systemd/system/network-pc-manager.service` if needed.

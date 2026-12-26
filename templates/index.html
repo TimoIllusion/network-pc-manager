@@ -928,7 +928,7 @@
             // IP changes in the background.
             const rescanBtn = document.getElementById('rescan-btn');
             rescanBtn.classList.add('spinning');
-            refreshDevices(true, '/probe')
+            refreshDevices(true, 'probe')
                 .then(() => refreshDevices(true))
                 .finally(() => rescanBtn.classList.remove('spinning'));
         };
@@ -957,7 +957,7 @@
                     else document.getElementById('agent-status').innerHTML =
                         '<span class="status-dot offline" title="Device offline"></span>';
                 }
-                fetch('/select', {
+                fetch('select', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ mac: select.value }),
@@ -1060,7 +1060,7 @@
             selectQuickDevice(mac);
             
             showToast('Sending Wake-on-LAN packet...', 'success');
-            fetch(`/wake?mac=${encodeURIComponent(mac)}`)
+            fetch(`wake?mac=${encodeURIComponent(mac)}`)
                 .then(r => r.text().then(t => ({ t, ok: r.ok })))
                 .then(({ t, ok }) => {
                     showToast(t, ok ? 'success' : 'error');
@@ -1082,7 +1082,7 @@
         function togglePin(mac) {
             const device = devices.find(d => d.mac === mac);
             if (!device) return;
-            fetch('/pin', {
+            fetch('pin', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ mac: mac, pinned: !device.pinned }),
@@ -1139,7 +1139,7 @@
 
         let refreshing = false;
 
-        function refreshDevices(silent, url = '/scan') {
+        function refreshDevices(silent, url = 'scan') {
             if (refreshing) return Promise.resolve();
             refreshing = true;
             return fetch(url)
@@ -1228,7 +1228,7 @@
                 showToast(`${name} did not come online within 2 minutes`, 'error');
                 return;
             }
-            fetch(`/ping-device?mac=${encodeURIComponent(mac)}`)
+            fetch(`ping-device?mac=${encodeURIComponent(mac)}`)
                 .then(r => { if (!r.ok) throw new Error(); return r.json(); })
                 .then(data => {
                     if (wakeWatch.mac !== mac) return;
@@ -1260,7 +1260,7 @@
             if (!ip || !port) return;
 
             statusEl.innerHTML = '<span class="status-dot checking"></span>';
-            fetch(`/health-check?ip=${encodeURIComponent(ip)}&port=${encodeURIComponent(port)}`)
+            fetch(`health-check?ip=${encodeURIComponent(ip)}&port=${encodeURIComponent(port)}`)
                 .then(r => r.json())
                 .then(data => {
                     if (data.status === 'ok') {
@@ -1304,7 +1304,7 @@
             const mac = select.value;
             if (mac === 'custom') return;
             const customName = document.getElementById('custom-name-input').value.trim();
-            fetch('/rename', {
+            fetch('rename', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ mac, custom_name: customName }),
@@ -1363,7 +1363,7 @@
                 `Remove ${name}? An online device will reappear on the next scan.`,
                 'Remove',
                 () => {
-                    fetch('/forget', {
+                    fetch('forget', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ mac: mac }),
@@ -1388,7 +1388,7 @@
                 'Reset usage counters? Pins and names are kept.',
                 'Reset',
                 () => {
-                    fetch('/reset-usage', { method: 'POST' })
+                    fetch('reset-usage', { method: 'POST' })
                         .then(r => { if (!r.ok) throw new Error(); return r.json(); })
                         .then(() => {
                             devices.forEach(d => { d.useCount = 0; });
@@ -1512,7 +1512,7 @@
 
             if (action === 'wake') {
                 if (!mac) return showToast('MAC address required', 'error');
-                fetch(`/wake?mac=${encodeURIComponent(mac)}`)
+                fetch(`wake?mac=${encodeURIComponent(mac)}`)
                     .then(r => r.text().then(t => ({ t, ok: r.ok })))
                     .then(({ t, ok }) => {
                         showToast(t, ok ? 'success' : 'error');
@@ -1529,7 +1529,7 @@
                 if (!ip || !passphrase) return showToast('IP and passphrase required', 'error');
                 const endpoint = action === 'restart' ? 'restart' : 'shutdown';
                 showToast(`Sending ${endpoint} command...`, 'success');
-                let url = `/${endpoint}?ip=${encodeURIComponent(ip)}&port=${encodeURIComponent(port)}&passphrase=${encodeURIComponent(passphrase)}`;
+                let url = `${endpoint}?ip=${encodeURIComponent(ip)}&port=${encodeURIComponent(port)}&passphrase=${encodeURIComponent(passphrase)}`;
                 if (mac) {
                     url += `&mac=${encodeURIComponent(mac)}`;
                 }
@@ -1552,7 +1552,7 @@
         let pendingVersionDownload = null;
 
         function loadSyncProfiles() {
-            fetch('/sync-profiles')
+            fetch('sync-profiles')
                 .then(r => r.json())
                 .then(data => {
                     syncProfiles = data;
@@ -1614,7 +1614,7 @@
         }
 
         function loadSyncVersions(profileId) {
-            fetch(`/sync/versions?profile_id=${encodeURIComponent(profileId)}`)
+            fetch(`sync/versions?profile_id=${encodeURIComponent(profileId)}`)
                 .then(r => r.json())
                 .then(data => {
                     syncVersions = data;
@@ -1679,7 +1679,7 @@
             btn.disabled = true;
             btn.textContent = 'Uploading...';
 
-            fetch('/sync/upload', {
+            fetch('sync/upload', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1717,7 +1717,7 @@
             btn.disabled = true;
             btn.textContent = 'Downloading...';
 
-            fetch('/sync/download', {
+            fetch('sync/download', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1823,7 +1823,7 @@
             const body = { name, paths };
             if (editId) body.id = editId;
 
-            fetch('/sync-profiles', {
+            fetch('sync-profiles', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(body),
@@ -1834,7 +1834,7 @@
                         closeProfileModal();
                         showToast(editId ? 'Profile updated' : 'Profile created', 'success');
                         // Reload and select the new/updated profile
-                        fetch('/sync-profiles').then(r => r.json()).then(profiles => {
+                        fetch('sync-profiles').then(r => r.json()).then(profiles => {
                             syncProfiles = profiles;
                             const select = document.getElementById('sync-profile-select');
                             while (select.options.length > 1) select.remove(1);
@@ -1860,7 +1860,7 @@
             const profile = syncProfiles.find(p => p.id === profileId);
             if (!confirm(`Delete profile "${profile?.name || profileId}" and all its saved data?`)) return;
 
-            fetch(`/sync-profiles/${encodeURIComponent(profileId)}`, { method: 'DELETE' })
+            fetch(`sync-profiles/${encodeURIComponent(profileId)}`, { method: 'DELETE' })
                 .then(r => r.json().then(d => ({ data: d, ok: r.ok })))
                 .then(({ data, ok }) => {
                     if (ok) {
